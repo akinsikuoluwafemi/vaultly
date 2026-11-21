@@ -89,21 +89,21 @@ export async function GET(request: Request) {
     if (emailsResponse.ok) {
       const emails: { email: string; primary: boolean; verified: boolean }[] =
         await emailsResponse.json();
+      // Only a verified primary email — an unverified one could be anyone's address
       const primary = emails.find((e) => e.primary && e.verified);
-      email = primary?.email ?? emails[0]?.email ?? "";
+      email = primary?.email ?? "";
     }
   }
 
-  // Exchange with our auth-server — upsert user in DB, get back our RS256 JWT
+  // Exchange with our auth-server — it verifies the GitHub token belongs to our app
+  // and reads the verified email itself, upserts the user, and returns our RS256 JWT
   const socialRes = await fetch(
     `${process.env.AUTH_SERVER_URL}/auth/social-login`,
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        email,
-        name: githubUser.name ?? githubUser.login,
-        picture: githubUser.avatar_url,
+        providerAccessToken: tokens.access_token,
         provider: "github",
       }),
     },

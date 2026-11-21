@@ -12,6 +12,7 @@ import { users } from "../db/schema.js";
 import { eq, and } from "drizzle-orm";
 import { organizationMembers, organizations } from "../db/schema";
 import { audit } from "../lib/audit.js";
+import { verifySocialToken } from "../lib/verifySocialToken.js";
 
 const router = Router();
 
@@ -102,14 +103,29 @@ router.post("/reissue", async (req: Request, res: Response) => {
 });
 
 router.post("/social-login", async (req: Request, res: Response) => {
-  const { email, name, picture, provider } = req.body;
+  const { providerAccessToken, provider } = req.body;
 
-  if (!email || !provider) {
-    return res.status(400).json({ error: "email and provider are required" });
+  if (!providerAccessToken || !provider) {
+    return res
+      .status(400)
+      .json({ error: "providerAccessToken and provider are required" });
   }
 
   if (!["google", "github"].includes(provider)) {
     return res.status(400).json({ error: "Invalid provider" });
+  }
+
+  // Never trust a client-supplied email — derive it from the provider token
+  let email: string;
+  try {
+    email = await verifySocialToken(provider, providerAccessToken);
+  } catch (err: any) {
+    await audit({
+      event: "user.login_failed",
+      metadata: { method: provider, reason: err.message },
+      req,
+    });
+    return res.status(401).json({ error: "Social login verification failed" });
   }
 
   // Upsert: find existing user or create a new one (no password for social accounts)

@@ -39,3 +39,7 @@ pnpm-debug.log*
 *.tsbuildinfo
 # curl cookie jars from manual API testing
 cookies*.txt
+
+# Local testing aids
+API_TESTING.md
+vaultly.postman_collection.json

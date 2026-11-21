@@ -62,16 +62,15 @@ export async function GET(request: Request) {
   );
   const userInfo = await userInfoResponse.json();
 
-  // Exchange with our auth-server — upsert user in DB, get back our RS256 JWT
+  // Exchange with our auth-server — it verifies the Google token itself (audience +
+  // verified email), upserts the user in DB, and returns our RS256 JWT
   const socialRes = await fetch(
     `${process.env.AUTH_SERVER_URL}/auth/social-login`,
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        email: userInfo.email,
-        name: userInfo.name,
-        picture: userInfo.picture,
+        providerAccessToken: tokens.access_token,
         provider: "google",
       }),
     },

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from "react";
+import React, { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/app/components/ui/button";
 
@@ -10,16 +10,11 @@ function AcceptInviteContent() {
   const token = searchParams.get("token");
 
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [checking, setChecking] = useState(true);
-
-  // Validate token exists on mount
-  useEffect(() => {
-    if (!token) {
-      setError("Invalid or missing invite token.");
-    }
-    setChecking(false);
-  }, [token]);
+  // Derive the initial error straight from the token — no effect needed, since
+  // the token is known synchronously from the URL on first render.
+  const [error, setError] = useState<string | null>(
+    token ? null : "Invalid or missing invite token.",
+  );
 
   async function handleAccept() {
     if (!token) return;
@@ -48,8 +43,6 @@ function AcceptInviteContent() {
       setLoading(false);
     }
   }
-
-  if (checking) return null;
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-zinc-950 bg-[radial-gradient(ellipse_at_top,var(--tw-gradient-stops))] from-indigo-950/20 via-zinc-950 to-zinc-950">

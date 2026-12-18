@@ -1,7 +1,6 @@
 import { getSession } from "@/app/lib/session";
 import { redirect } from "next/navigation";
 import { DashboardLayout } from "@/app/components/dashboard-layout";
-import { Badge } from "@/app/components/ui/badge";
 import { SecretsClient } from "./secrets-client";
 
 // Mock vault data — in production these come from the DB, encrypted at rest

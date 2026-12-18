@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 interface Org {
   id: string;
@@ -35,14 +36,30 @@ export function OrgSwitcher({
     }
   }
 
+  // Load orgs once on mount. State is set only after the fetch resolves,
+  // never synchronously during the effect.
   useEffect(() => {
-    loadOrgs();
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/orgs", { cache: "no-store" });
+        const data = await res.json();
+        if (!cancelled) setOrgs(data.orgs ?? []);
+      } catch {
+        // ignore transient network/UI errors
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  // Refresh memberships each time the menu opens so role labels stay current.
-  useEffect(() => {
-    if (open) loadOrgs();
-  }, [open]);
+  function toggleOpen() {
+    const next = !open;
+    setOpen(next);
+    // Refresh memberships when opening so role labels stay current.
+    if (next) loadOrgs();
+  }
 
   // Close on outside click
   useEffect(() => {
@@ -81,7 +98,7 @@ export function OrgSwitcher({
   return (
     <div ref={ref} className="relative px-2 pb-2">
       <button
-        onClick={() => setOpen((v) => !v)}
+        onClick={toggleOpen}
         disabled={isPending}
         className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm bg-zinc-800/60 hover:bg-zinc-800 transition-colors text-zinc-200 border border-zinc-700/50"
       >
@@ -149,7 +166,7 @@ export function OrgSwitcher({
             </button>
           ))}
           <div className="border-t border-zinc-800 mt-1 pt-1">
-            <a
+            <Link
               href="/org/create"
               className="flex items-center gap-2 px-3 py-2 text-xs text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800 transition-colors"
             >
@@ -167,7 +184,7 @@ export function OrgSwitcher({
                 />
               </svg>
               New organisation
-            </a>
+            </Link>
           </div>
         </div>
       )}

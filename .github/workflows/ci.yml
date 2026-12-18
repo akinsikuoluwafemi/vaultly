@@ -8,12 +8,37 @@ on:
 permissions:
   contents: read
 
+# One run per branch/PR; a newer push cancels the older in-progress PR run.
+# (fixes the old malformed group: ci-$({ github.ref}))
 concurrency:
-  group: ci-$({ github.ref})
+  group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # (1) SKIP WORK THE CHANGE CAN'T AFFECT — figure out which app actually changed.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      server: ${{ steps.filter.outputs.server }}
+      web: ${{ steps.filter.outputs.web }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            server:
+              - 'auth-server/**'
+              - 'pnpm-lock.yaml'
+              - '.github/workflows/ci.yml'
+            web:
+              - 'my-app/**'
+              - 'pnpm-lock.yaml'
+              - '.github/workflows/ci.yml'
+
   server:
+    needs: changes
+    if: ${{ needs.changes.outputs.server == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     services:
@@ -37,13 +62,15 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: pnpm
+          cache: pnpm          # (2) CACHE the pnpm store
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter auth-server typecheck
       - run: pnpm --filter auth-server db:migrate
       - run: pnpm --filter auth-server test
 
   web:
+    needs: changes
+    if: ${{ needs.changes.outputs.web == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -54,16 +81,32 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: pnpm
+          cache: pnpm          # (2) CACHE the pnpm store
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter my-app lint
-      - uses: actions/cache@v6
+      - uses: actions/cache@v6   # (2) CACHE Next's build cache between runs
         with:
           path: my-app/.next/cache
           key: next-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
-          restore-keys: next-${{ hashFiles('pnpm-lock.yaml') }}-
+          restore-keys: |
+            next-${{ hashFiles('pnpm-lock.yaml') }}-
       - run: pnpm --filter my-app build
         env:
           SESSION_SECRET: only-used-to-build-in-ci-0123456789abcdef
           NEXT_PUBLIC_APP_URL: http://localhost:3000
-    
+
+  # (3) PARALLEL — server, web and the filter run as separate jobs.
+  # This aggregator gives branch protection ONE stable check to require,
+  # even when server/web get skipped by the path filter.
+  ci:
+    if: always()
+    needs: [server, web]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify no required job failed
+        run: |
+          # Skipped is fine (path filter); only fail on a real failure/cancel.
+          if [[ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" == "true" ]]; then
+            echo "A required job failed."; exit 1
+          fi
+          echo "All required jobs passed or were skipped."

@@ -34,7 +34,7 @@ router.get(
   "/audit-log",
   authenticate,
   requireOrg,
-  authorize("settings:read"),
+  authorize("settings:write"),
   async (req: Request, res: Response) => {
 
     const logs = await db

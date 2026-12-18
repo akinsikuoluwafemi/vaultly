@@ -31,7 +31,6 @@ export function authorize(...requiredPermissions: string[]) {
      const hasAll = requiredPermissions.every((perm) =>
        userPermissions.includes(perm),
      );
-    
     if (!hasAll) {
       return res.status(403).json({
         error: "Forbidden",

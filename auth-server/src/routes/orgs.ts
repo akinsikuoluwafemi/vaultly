@@ -95,8 +95,9 @@ router.get(
   async (req: Request, res: Response) => {
     const id = req.params.id as string;
 
-    // TENANT ISOLATION — only return this org if the token's org_id matches
-    // Without this check, any authenticated user could fetch any org by ID
+    // TENANT ISOLATION — only return this org if the token's org_id matches.
+    // Without this check, any authenticated user (e.g. an admin of another org)
+    // could fetch any org by ID.
     if (req.user!.org_id !== id) {
       return res.status(403).json({ error: "Access denied" });
     }

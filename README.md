@@ -417,6 +417,17 @@ If you are reviewing the project, the best end-to-end demo is:
 - stronger secrets management for the mock vault area
 - admin analytics and security alerting
 
+## CI performance
+
+| | Median CI time | Runs |
+|---|---|---|
+| Without caching | 46 s | 1 |
+| With pnpm and Next.js caching | 47 s | 3 |
+
+Caching made no measurable difference. In a typical run, starting the Postgres service takes 17 s of the `server` job, while installing packages takes under 3 s and the tests about 3 s. Total time is set by the `server` job, because the `web` job runs alongside it and finishes first.
+
+I kept caching because it costs nothing and helps as dependencies grow. The next place to save time is Postgres startup: a smaller image (`postgres:16-alpine`) and a faster health check.
+
 ## License
 
 This project is for learning, portfolio, and architecture demonstration.

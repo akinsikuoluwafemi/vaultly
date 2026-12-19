@@ -1,9 +1,13 @@
 import crypto from "node:crypto";
 import { eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
-import { refreshTokenStore, sha256 } from "../src/config/refreshTokenStore";
+import { refreshTokenStore } from "../src/config/refreshTokenStore";
 import { db } from "../src/db";
 import { refreshTokens, users } from "../src/db/schema";
+
+// The store hashes tokens internally; recompute the same way to assert on rows.
+const sha256 = (value: string) =>
+  crypto.createHash("sha256").update(value).digest("hex");
 
 let userId: string;
 
@@ -18,7 +22,7 @@ beforeAll(async () => {
 });
 
 // Fresh random token per call so repeated test runs never collide on the
-// unique token / token_hash columns.
+// unique token_hash column.
 function makeToken() {
   return `rt_${crypto.randomUUID()}`;
 }
@@ -32,8 +36,8 @@ function saveToken(token: string) {
   });
 }
 
-describe("refreshTokenStore (hash switch)", () => {
-  it("writes token_hash = sha256(token) on save, and keeps the plaintext column too", async () => {
+describe("refreshTokenStore (hash only)", () => {
+  it("stores only token_hash = sha256(token) on save", async () => {
     const token = makeToken();
     await saveToken(token);
 
@@ -44,8 +48,6 @@ describe("refreshTokenStore (hash switch)", () => {
 
     expect(row).toBeTruthy();
     expect(row.tokenHash).toBe(sha256(token));
-    // Both columns are written during the switch release.
-    expect(row.token).toBe(token);
   });
 
   it("finds a saved token by its raw value (resolved via the hash)", async () => {

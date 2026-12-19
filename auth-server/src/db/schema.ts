@@ -40,6 +40,7 @@ export const organizationMembers = pgTable("organization_members", {
 export const refreshTokens = pgTable("refresh_tokens", {
   id: uuid("id").defaultRandom().primaryKey(),
   token: text("token").notNull().unique(),
+  tokenHash: text("token_hash").unique(), // new
   userId: uuid("user_id")
     .references(() => users.id)
     .notNull(),

@@ -5,11 +5,11 @@ Vaultly is a production-oriented, multi-tenant authentication and access managem
 The point of the project was not just to make login work. The goal was to understand and implement the hard parts of modern auth directly:
 
 - RS256 JWT issuance and verification
-- refresh token rotation with reuse detection
+- Refresh token rotation with reuse detection
 - OAuth 2.0 / OIDC social login flows
 - TOTP MFA
-- org-scoped RBAC and tenant isolation
-- a Next.js BFF pattern that works with App Router and Server Components
+- Org-scoped RBAC and tenant isolation
+- A Next.js BFF pattern that works with App Router and Server Components
 
 This is a portfolio project designed to demonstrate staff-level reasoning about authentication systems, system boundaries, security tradeoffs, and full-stack architecture.
 

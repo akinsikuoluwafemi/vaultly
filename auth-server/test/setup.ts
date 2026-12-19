@@ -12,5 +12,7 @@ process.env.JWT_PRIVATE_KEY = privateKey;
 process.env.JWT_PUBLIC_KEY = publicKey;
 process.env.ACCESS_TOKEN_EXPIRY = "15m";
 process.env.RESEND_API_KEY = "re_test";
+// Local test DB runs on 5433 to avoid colliding with the dev DB on 5432.
+// CI sets DATABASE_URL explicitly, so ??= keeps whatever it provides.
 process.env.DATABASE_URL ??=
-  "postgres://postgres:postgres@localhost:5432/vaultly_test";
+  "postgres://postgres:postgres@localhost:5433/vaultly_test";

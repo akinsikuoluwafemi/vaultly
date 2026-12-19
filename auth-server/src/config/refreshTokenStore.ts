@@ -1,35 +1,25 @@
 import crypto from "node:crypto";
-import { db } from "../db/index.js";
-import { refreshTokens } from '../db/schema.js';
 import { eq } from "drizzle-orm";
-
-// Refresh tokens are high-entropy random strings, so a plain SHA-256 is enough
-// to make the stored value useless on its own — no salt/pepper needed.
-export function sha256(value: string): string {
-  return crypto.createHash("sha256").update(value).digest("hex");
-}
-
-
-// In-memory store — replace with PostgreSQL in Phase 2
-// Structure: Map<token, { userId, familyId, used }>
-
+import { db } from "../db/index.js";
+import { refreshTokens } from "../db/schema.js";
 
 interface RefreshTokenRecord {
-  userId: string;   // All tokens in one login chain share a family
-  familyId: string;
+  userId: string;
+  familyId: string; // All tokens in one login chain share a family
   used: boolean;
   expiresAt: Date;
 }
 
+// Store only a fingerprint of each token. A stolen table is then useless.
+const hash = (token: string) =>
+  crypto.createHash("sha256").update(token).digest("hex");
 
-// change this to use the database instead of in-memory store
-// const store = new Map<string, RefreshTokenRecord>();
+const matches = (token: string) => eq(refreshTokens.tokenHash, hash(token));
 
 export const refreshTokenStore = {
   async save(token: string, record: RefreshTokenRecord) {
     await db.insert(refreshTokens).values({
-      token,
-      tokenHash: sha256(token),
+      tokenHash: hash(token),
       userId: record.userId,
       familyId: record.familyId,
       used: record.used,
@@ -41,15 +31,12 @@ export const refreshTokenStore = {
     const [record] = await db
       .select()
       .from(refreshTokens)
-      .where(eq(refreshTokens.tokenHash, sha256(token)));
+      .where(matches(token));
     return record ?? null;
   },
 
   async markUsed(token: string) {
-    await db
-      .update(refreshTokens)
-      .set({ used: true })
-      .where(eq(refreshTokens.tokenHash, sha256(token)));
+    await db.update(refreshTokens).set({ used: true }).where(matches(token));
   },
 
   async revokeFamily(familyId: string) {

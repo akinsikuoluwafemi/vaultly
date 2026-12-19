@@ -22,6 +22,13 @@
       "when": 1797705145575,
       "tag": "0002_backfill_token_hash",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797710893548,
+      "tag": "0003_confused_mother_askani",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,13 @@
+import crypto from "node:crypto";
 import { db } from "../db/index.js";
 import { refreshTokens } from '../db/schema.js';
 import { eq } from "drizzle-orm";
+
+// Refresh tokens are high-entropy random strings, so a plain SHA-256 is enough
+// to make the stored value useless on its own — no salt/pepper needed.
+export function sha256(value: string): string {
+  return crypto.createHash("sha256").update(value).digest("hex");
+}
 
 
 // In-memory store — replace with PostgreSQL in Phase 2
@@ -22,6 +29,7 @@ export const refreshTokenStore = {
   async save(token: string, record: RefreshTokenRecord) {
     await db.insert(refreshTokens).values({
       token,
+      tokenHash: sha256(token),
       userId: record.userId,
       familyId: record.familyId,
       used: record.used,
@@ -33,7 +41,7 @@ export const refreshTokenStore = {
     const [record] = await db
       .select()
       .from(refreshTokens)
-      .where(eq(refreshTokens.token, token));
+      .where(eq(refreshTokens.tokenHash, sha256(token)));
     return record ?? null;
   },
 
@@ -41,7 +49,7 @@ export const refreshTokenStore = {
     await db
       .update(refreshTokens)
       .set({ used: true })
-      .where(eq(refreshTokens.token, token));
+      .where(eq(refreshTokens.tokenHash, sha256(token)));
   },
 
   async revokeFamily(familyId: string) {

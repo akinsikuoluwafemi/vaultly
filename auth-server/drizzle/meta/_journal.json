@@ -15,6 +15,13 @@
       "when": 1797703327849,
       "tag": "0001_wild_warpath",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797705145575,
+      "tag": "0002_backfill_token_hash",
+      "breakpoints": true
     }
   ]
 }

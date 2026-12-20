@@ -1,0 +1,6 @@
+version: 2                          # required
+updates:
+  - package-ecosystem: github-actions   # watch your workflow action versions
+    directory: /                        # workflows live at repo root (/.github/workflows)
+    schedule:
+      interval: weekly                  # check once a week

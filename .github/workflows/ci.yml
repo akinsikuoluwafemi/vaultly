@@ -22,8 +22,8 @@ jobs:
       server: ${{ steps.filter.outputs.server }}
       web: ${{ steps.filter.outputs.web }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: dorny/paths-filter@v3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  #v7
+      - uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad  #v3
         id: filter
         with:
           filters: |
@@ -55,11 +55,11 @@ jobs:
     env:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/vaultly_test
     steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  #v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115  #v6
         with:
           version: 10.28.1
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  #v7
         with:
           node-version: 24
           cache: pnpm          # (2) CACHE the pnpm store
@@ -74,17 +74,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  #v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115  #v6
         with:
           version: 10.28.1
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  #v7
         with:
           node-version: 24
           cache: pnpm          # (2) CACHE the pnpm store
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter my-app lint
-      - uses: actions/cache@v6   # (2) CACHE Next's build cache between runs
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  #v6   # (2) CACHE Next's build cache between runs
         with:
           path: my-app/.next/cache
           key: next-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}

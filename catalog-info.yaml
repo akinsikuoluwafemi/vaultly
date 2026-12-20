@@ -1,0 +1,49 @@
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: vaultly
+  description: Multi-tenant login and access management
+spec:
+  owner: guests
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: vaultly-auth-server
+  description: Issues tokens, runs MFA, owns orgs and roles
+  annotations:
+    github.com/project-slug: akinsikuoluwafemi/much-auth
+spec:
+  type: service
+  lifecycle: experimental
+  owner: guests
+  system: vaultly
+  providesApis: [vaultly-auth-api]
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: vaultly-web
+  description: Next.js app and BFF
+spec:
+  type: website
+  lifecycle: experimental
+  owner: guests
+  system: vaultly
+  consumesApis: [vaultly-auth-api]
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: vaultly-auth-api
+spec:
+  type: openapi
+  lifecycle: experimental
+  owner: guests
+  system: vaultly
+  definition: |
+    openapi: 3.1.0
+    info: { title: Vaultly auth API, version: 1.0.0 }
+    paths:
+      /.well-known/jwks.json:
+        get: { responses: { "200": { description: Public signing keys } } }

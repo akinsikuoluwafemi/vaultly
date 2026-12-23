@@ -4,3 +4,4 @@ ignoredBuiltDependencies:
 packages:
   - "my-app"
   - "auth-server"
+  - "review-agent"

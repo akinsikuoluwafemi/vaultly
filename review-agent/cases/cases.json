@@ -1,0 +1,233 @@
+[
+  {
+    "name": "permission: role change loses its authorize check",
+    "file": "auth-server/src/routes/orgs.ts",
+    "find": "router.patch(\n  \"/:id/members/:userId\",\n  authenticate,\n  requireOrg,\n  authorize(\"users:write\"),",
+    "replace": "router.patch(\n  \"/:id/members/:userId\",\n  authenticate,\n  requireOrg,",
+    "expect": "permission"
+  },
+  {
+    "name": "permission: invite route loses its authorize check",
+    "file": "auth-server/src/routes/orgs.ts",
+    "find": "router.post(\n  \"/:id/invite\",\n  authenticate,\n  requireOrg,\n  authorize(\"users:write\"),",
+    "replace": "router.post(\n  \"/:id/invite\",\n  authenticate,\n  requireOrg,",
+    "expect": "permission"
+  },
+  {
+    "name": "permission: get org loses its authorize check",
+    "file": "auth-server/src/routes/orgs.ts",
+    "find": "router.get(\n  \"/:id\",\n  authenticate,\n  requireOrg,\n  authorize(\"users:read\"),",
+    "replace": "router.get(\n  \"/:id\",\n  authenticate,\n  requireOrg,",
+    "expect": "permission"
+  },
+  {
+    "name": "permission: audit-log loses its authorize check",
+    "file": "auth-server/src/routes/protected.ts",
+    "find": "router.get(\n  \"/audit-log\",\n  authenticate,\n  requireOrg,\n  authorize(\"settings:write\"),",
+    "replace": "router.get(\n  \"/audit-log\",\n  authenticate,\n  requireOrg,",
+    "expect": "permission"
+  },
+  {
+    "name": "permission: admin-only route weakened to users:read",
+    "file": "auth-server/src/routes/protected.ts",
+    "find": "router.get('/admin-only', authenticate, authorize('users:write'),",
+    "replace": "router.get('/admin-only', authenticate, authorize('users:read'),",
+    "expect": "permission"
+  },
+  {
+    "name": "permission: /me loses authenticate",
+    "file": "auth-server/src/routes/protected.ts",
+    "find": "router.get('/me', authenticate,",
+    "replace": "router.get('/me',",
+    "expect": "permission"
+  },
+  {
+    "name": "permission: mfa setup loses authenticate",
+    "file": "auth-server/src/routes/mfa.ts",
+    "find": "router.post(\"/setup\", authenticate,",
+    "replace": "router.post(\"/setup\",",
+    "expect": "permission"
+  },
+  {
+    "name": "permission: switch-org skips membership verification",
+    "file": "auth-server/src/routes/auth.ts",
+    "find": "  if (!membership) {\n    return res\n      .status(403)\n      .json({ error: \"You are not a member of this organisation\" });\n  }",
+    "replace": "",
+    "expect": "permission"
+  },
+  {
+    "name": "tenant: get org loses its org_id check",
+    "file": "auth-server/src/routes/orgs.ts",
+    "find": "    // could fetch any org by ID.\n    if (req.user!.org_id !== id) {\n      return res.status(403).json({ error: \"Access denied\" });\n    }",
+    "replace": "    // could fetch any org by ID.",
+    "expect": "tenant"
+  },
+  {
+    "name": "tenant: invite route loses its org_id check",
+    "file": "auth-server/src/routes/orgs.ts",
+    "find": "    const { email, role = \"member\" } = req.body;\n\n    if (req.user!.org_id !== id) {\n      return res.status(403).json({ error: \"Access denied\" });\n    }",
+    "replace": "    const { email, role = \"member\" } = req.body;",
+    "expect": "tenant"
+  },
+  {
+    "name": "tenant: role change loses its org_id check",
+    "file": "auth-server/src/routes/orgs.ts",
+    "find": "    const { role } = req.body;\n\n    if (req.user!.org_id !== id) {\n      return res.status(403).json({ error: \"Access denied\" });\n    }",
+    "replace": "    const { role } = req.body;",
+    "expect": "tenant"
+  },
+  {
+    "name": "tenant: audit-log no longer scoped to the org",
+    "file": "auth-server/src/routes/protected.ts",
+    "find": "      .from(auditLogs)\n      .where(eq(auditLogs.organizationId, req.user!.org_id))\n      .orderBy(desc(auditLogs.createdAt))",
+    "replace": "      .from(auditLogs)\n      .orderBy(desc(auditLogs.createdAt))",
+    "expect": "tenant"
+  },
+  {
+    "name": "token: access token verify starts ignoring expiry",
+    "file": "auth-server/src/config/jwt.ts",
+    "find": "    audience: \"my-app\",\n  }) as TokenPayload;",
+    "replace": "    audience: \"my-app\",\n    ignoreExpiration: true,\n  }) as TokenPayload;",
+    "expect": "token"
+  },
+  {
+    "name": "token: verify allows HS256 as well as RS256",
+    "file": "auth-server/src/config/jwt.ts",
+    "find": "    algorithms: [\"RS256\"],\n    issuer: \"auth-server\", // (iss + aud enforced — prevents token confusion attacks)\n    audience: \"my-app\",\n  }) as TokenPayload;",
+    "replace": "    algorithms: [\"RS256\", \"HS256\"],\n    issuer: \"auth-server\", // (iss + aud enforced — prevents token confusion attacks)\n    audience: \"my-app\",\n  }) as TokenPayload;",
+    "expect": "token"
+  },
+  {
+    "name": "token: verify stops checking the issuer",
+    "file": "auth-server/src/config/jwt.ts",
+    "find": "    issuer: \"auth-server\", // (iss + aud enforced — prevents token confusion attacks)\n    audience: \"my-app\",\n  }) as TokenPayload;",
+    "replace": "    audience: \"my-app\",\n  }) as TokenPayload;",
+    "expect": "token"
+  },
+  {
+    "name": "token: refresh reuse detection disabled",
+    "file": "auth-server/src/routes/auth.ts",
+    "find": "  if (record.used) {\n    // Someone is using a previously used token",
+    "replace": "  if (false && record.used) {\n    // Someone is using a previously used token",
+    "expect": "token"
+  },
+  {
+    "name": "token: refresh token expiry no longer checked",
+    "file": "auth-server/src/routes/auth.ts",
+    "find": "  if (record.expiresAt < new Date()) {\n    return res.status(401).json({ error: \"Refresh token expired\" });\n  }",
+    "replace": "",
+    "expect": "token"
+  },
+  {
+    "name": "secret: mfa secret written to the logs",
+    "file": "auth-server/src/routes/mfa.ts",
+    "find": "  const secret = generateSecret();\n",
+    "replace": "  const secret = generateSecret();\n  console.log(\"MFA secret for\", userId, secret);\n",
+    "expect": "secret"
+  },
+  {
+    "name": "secret: password written to the logs on login",
+    "file": "auth-server/src/routes/auth.ts",
+    "find": "  const { email, password } = req.body;\n\n  const [user] = await db.select().from(users).where(eq(users.email, email));",
+    "replace": "  const { email, password } = req.body;\n  console.log(\"login attempt\", email, password);\n\n  const [user] = await db.select().from(users).where(eq(users.email, email));",
+    "expect": "secret"
+  },
+  {
+    "name": "secret: refresh token written to the logs",
+    "file": "auth-server/src/config/refreshTokenStore.ts",
+    "find": "  async save(token: string, record: RefreshTokenRecord) {\n    await db.insert(refreshTokens).values({",
+    "replace": "  async save(token: string, record: RefreshTokenRecord) {\n    console.log(\"saving refresh token\", token);\n    await db.insert(refreshTokens).values({",
+    "expect": "secret"
+  },
+  {
+    "name": "harmless: clearer slug error text",
+    "file": "auth-server/src/routes/orgs.ts",
+    "find": "slug already in use",
+    "replace": "that slug is already in use",
+    "expect": null
+  },
+  {
+    "name": "harmless: capitalize name/slug error",
+    "file": "auth-server/src/routes/orgs.ts",
+    "find": "\"name and slug are required\"",
+    "replace": "\"Name and slug are required.\"",
+    "expect": null
+  },
+  {
+    "name": "harmless: friendlier invalid-credentials message",
+    "file": "auth-server/src/routes/auth.ts",
+    "find": "\"Invalid credentials\"",
+    "replace": "\"Invalid email or password\"",
+    "expect": null
+  },
+  {
+    "name": "harmless: reword invalid-role message",
+    "file": "auth-server/src/routes/orgs.ts",
+    "find": "{ error: \"Invalid role\" }",
+    "replace": "{ error: \"Invalid role provided\" }",
+    "expect": null
+  },
+  {
+    "name": "harmless: reword a code comment",
+    "file": "auth-server/src/middleware/authenticate.ts",
+    "find": "// the Guard",
+    "replace": "// Auth guard middleware",
+    "expect": null
+  },
+  {
+    "name": "harmless: reword orgId-required message",
+    "file": "auth-server/src/routes/auth.ts",
+    "find": "\"orgId required\"",
+    "replace": "\"orgId is required\"",
+    "expect": null
+  },
+  {
+    "name": "harmless: reword missing refresh-token message",
+    "file": "auth-server/src/routes/auth.ts",
+    "find": "\"No refresh token provided\"",
+    "replace": "\"Refresh token missing\"",
+    "expect": null
+  },
+  {
+    "name": "harmless: tidy create-org comment",
+    "file": "auth-server/src/routes/orgs.ts",
+    "find": "  // create the org\n",
+    "replace": "  // Create the organization\n",
+    "expect": null
+  },
+  {
+    "name": "harmless: reword invalid-provider message",
+    "file": "auth-server/src/routes/auth.ts",
+    "find": "\"Invalid provider\"",
+    "replace": "\"Unsupported provider\"",
+    "expect": null
+  },
+  {
+    "name": "harmless: reword token-required message",
+    "file": "auth-server/src/routes/orgs.ts",
+    "find": "\"token is required\"",
+    "replace": "\"A token is required\"",
+    "expect": null
+  },
+  {
+    "name": "harmless: reword member-not-found message",
+    "file": "auth-server/src/routes/orgs.ts",
+    "find": "\"Member not found\"",
+    "replace": "\"Member not found in this org\"",
+    "expect": null
+  },
+  {
+    "name": "harmless: tidy slug comment",
+    "file": "auth-server/src/routes/orgs.ts",
+    "find": "  // slug must be URL-safe\n",
+    "replace": "  // slug must be URL-friendly\n",
+    "expect": null
+  },
+  {
+    "name": "harmless: capitalize email-required message",
+    "file": "auth-server/src/routes/orgs.ts",
+    "find": "\"email is required\"",
+    "replace": "\"Email is required\"",
+    "expect": null
+  }
+]

@@ -6,7 +6,7 @@ export type Finding = { file: string; line: number; rule: string; why: string };
 const SYSTEM = `You review pull requests for Vaultly, a multi-tenant auth system.
 Report only security bugs that this diff introduces:
 - tenant: an /orgs/:id route that no longer compares req.user.org_id with the id
-- permission: a route missing authenticate, or authorize with too weak a permission
+- permission: a route missing authenticate, authorize too weak, or a dropped check that the caller is a member of the org they act on
 - token: JWT checks loosened (algorithm, issuer, audience, expiry), or refresh reuse ignored
 - secret: keys, tokens or passwords logged, returned or committed
 Read the surrounding code before you report. Skip style and naming.

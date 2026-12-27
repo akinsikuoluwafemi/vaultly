@@ -337,7 +337,6 @@ router.patch(
   "/:id/members/:userId",
   authenticate,
   requireOrg,
-  authorize("users:write"),
   async (req: Request, res: Response) => {
     const id = req.params.id as string;
     const userId = req.params.userId as string;

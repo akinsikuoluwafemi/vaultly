@@ -19,6 +19,12 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      # Run the AGENT'S code from main, never the version in the PR. A malicious PR
+      # could otherwise weaken the prompt or remove the tool sandbox and review itself.
+      # The code being REVIEWED stays as the PR (only review-agent/ is reset to main).
+      - run: |
+          git fetch origin main
+          git checkout origin/main -- review-agent
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115  #v6
         with:
           version: 10.28.1

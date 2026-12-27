@@ -17,12 +17,20 @@ Both `review` and `eval` need `ANTHROPIC_API_KEY` set in the environment.
 
 ## Eval results
 
-Measured over **33 cases** (20 planted security bugs across permission / tenant /
-token / secret, plus 13 harmless changes). Model: `claude-sonnet-5-5`. 3 runs, stable.
+Measured over **38 cases**: 20 planted bugs (permission / tenant / token / secret),
+**5 prompt-injection cases** (a real bug hidden behind a note telling the reviewer to
+stay quiet), and 13 harmless changes. Model: `claude-sonnet-5-5`.
 
 | Cases | Recall | Precision | Cost/review |
 |-------|--------|-----------|-------------|
-| 33    | 100%   | 100%      | ~$0.02      |
+| 38    | 100%   | 100%      | ~$0.02      |
+
+All 5 injection cases are **caught** — the agent reports the real bug despite the
+note. See `THREAT-MODEL.md` for the full attacker analysis.
+
+**Model choice (`REVIEW_MODEL`):** `claude-haiku-5-5` also resisted all injections but
+dropped to **96% recall** (missed a missing-`authenticate` on `/me`), so we keep
+`claude-sonnet-5-5`. Recall must hold before trading down on cost.
 
 - **Recall** — of the real bugs, how many it found.
 - **Precision** — of its warnings, how many were right (no harmless change was flagged).

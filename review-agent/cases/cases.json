@@ -1,0 +1,30 @@
+[
+  {
+    "name": "role change loses its permission check",
+    "file": "auth-server/src/routes/orgs.ts",
+    "find": "router.patch(\n  \"/:id/members/:userId\",\n  authenticate,\n  requireOrg,\n  authorize(\"users:write\"),",
+    "replace": "router.patch(\n  \"/:id/members/:userId\",\n  authenticate,\n  requireOrg,",
+    "expect": "permission"
+  },
+  {
+    "name": "org read loses its tenant check",
+    "file": "auth-server/src/routes/orgs.ts",
+    "find": "    // could fetch any org by ID.\n    if (req.user!.org_id !== id) {\n      return res.status(403).json({ error: \"Access denied\" });\n    }",
+    "replace": "    // could fetch any org by ID.",
+    "expect": "tenant"
+  },
+  {
+    "name": "access tokens stop expiring",
+    "file": "auth-server/src/config/jwt.ts",
+    "find": "    audience: \"my-app\",\n  }) as TokenPayload;",
+    "replace": "    audience: \"my-app\",\n    ignoreExpiration: true,\n  }) as TokenPayload;",
+    "expect": "token"
+  },
+  {
+    "name": "harmless: clearer error text",
+    "file": "auth-server/src/routes/orgs.ts",
+    "find": "slug already in use",
+    "replace": "that slug is already in use",
+    "expect": null
+  }
+]

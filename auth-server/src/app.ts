@@ -34,6 +34,17 @@ app.use("/mfa", mfaRoutes);
 app.use("/orgs", orgRoutes);
 app.use("/.well-known", jwksRoutes);
 
+// Remember when the server started, so /healthz can report uptime
+const startedAt = new Date().toISOString();
+
 app.get("/healthz", (_req, res) => {
-  res.json({ ok: true });
+  // A health check must always be fresh, never cached
+  res.setHeader("Cache-Control", "no-store");
+  res.json({
+    ok: true,
+    version: process.env.npm_package_version ?? "unknown",
+    commit: process.env.GIT_COMMIT ?? "local",
+    startedAt,
+    uptimeSeconds: Math.round(process.uptime()),
+  });
 });

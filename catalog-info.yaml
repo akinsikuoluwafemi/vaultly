@@ -12,7 +12,7 @@ metadata:
   name: vaultly-auth-server
   description: Issues tokens, runs MFA, owns orgs and roles
   annotations:
-    github.com/project-slug: akinsikuoluwafemi/much-auth
+    github.com/project-slug: akinsikuoluwafemi/vaultly
 spec:
   type: service
   lifecycle: experimental

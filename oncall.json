@@ -1,0 +1,8 @@
+{
+  "rotation": [
+    { "name": "Ada", "from": "2026-12-28", "to": "2027-01-04" },
+    { "name": "Tunde", "from": "2027-01-04", "to": "2027-01-11" },
+    { "name": "Chioma", "from": "2027-01-11", "to": "2027-01-18" }
+  ],
+  "escalation": ["Primary on call", "Vaultly team lead", "#vaultly-incidents"]
+}

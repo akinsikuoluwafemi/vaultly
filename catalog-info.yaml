@@ -13,6 +13,7 @@ metadata:
   description: Issues tokens, runs MFA, owns orgs and roles
   annotations:
     github.com/project-slug: akinsikuoluwafemi/vaultly
+    vaultly.io/oncall-file: oncall.json
 spec:
   type: service
   lifecycle: experimental
